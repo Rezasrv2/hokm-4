@@ -25,6 +25,7 @@ android {
 
     signingConfigs {
         create("release") {
+            storeType = "JKS"
             storeFile = file(keystorePath ?: "missing-keystore.jks")
             storePassword = keystorePasswordValue ?: ""
             keyAlias = keyAliasValue ?: ""
