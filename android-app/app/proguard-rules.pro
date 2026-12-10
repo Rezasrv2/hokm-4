@@ -1,0 +1,4 @@
+-keep class ir.hokm.joker.royal.** { *; }
+-keepclassmembers class ir.hokm.joker.royal.** { *; }
+-dontwarn android.webkit.**
+-dontwarn androidx.webkit.**

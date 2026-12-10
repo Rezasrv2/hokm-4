@@ -1,0 +1,14 @@
+{
+  "appId": "ir.hokm.joker.royal",
+  "appName": "حکم رویال | ۶ نفره جوکر",
+  "webDir": "../dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "buildOptions": {
+      "releaseType": "APK"
+    }
+  }
+}

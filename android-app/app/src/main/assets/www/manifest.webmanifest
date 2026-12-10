@@ -1,0 +1,26 @@
+{
+  "name": "HOKM - بازی حکم و جوکر",
+  "short_name": "HOKM",
+  "description": "بازی پاسور حکم ۲، ۳، ۴ و ۶ نفره جوکر • آفلاین و شبکه محلی",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#091811",
+  "theme_color": "#100b08",
+  "dir": "rtl",
+  "lang": "fa",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "HOKM - بازی حکم",
+  "description": "بازی آنلاین و آفلاین پاسور حکم با طراحی فرش ایرانی، پشت کارت‌های متنوع و هوش مصنوعی قدرتمند",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

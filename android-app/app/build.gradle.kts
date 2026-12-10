@@ -1,0 +1,67 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "ir.hokm.joker.royal"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "ir.hokm.joker.royal"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 220
+        versionName = "2.2.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+}
+
+val syncProjectAssetsToWww by tasks.registering(Copy::class) {
+    val srcAssetsDir = rootProject.projectDir.parentFile.resolve("src/assets")
+    onlyIf { srcAssetsDir.exists() }
+    from(srcAssetsDir)
+    into(layout.projectDirectory.dir("src/main/assets/www/src/assets"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(syncProjectAssetsToWww)
+}
