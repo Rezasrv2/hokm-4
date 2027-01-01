@@ -9,6 +9,9 @@ const VALID_THEMES: ThemeColor[] = ['gold', 'red', 'blue', 'green', 'turquoise']
 export const DEFAULT_SETTINGS: GameSettings = {
   speed: 4,
   musicEnabled: true,
+  musicTrack: 'stay',
+  musicVolume: 0.35,
+  videoBackgroundEnabled: false,
   sfxEnabled: true,
   cardBackId: 'royal-obsidian-crown',
   carpetId: 'abrisam-emerald',
@@ -88,6 +91,9 @@ export function loadSettings(): GameSettings {
           typeof parsed.musicEnabled === 'boolean'
             ? parsed.musicEnabled
             : DEFAULT_SETTINGS.musicEnabled,
+        musicTrack: parsed.musicTrack === 'pixtam' ? 'pixtam' : 'stay',
+        musicVolume: typeof parsed.musicVolume === 'number' ? Math.min(1, Math.max(0, parsed.musicVolume)) : DEFAULT_SETTINGS.musicVolume,
+        videoBackgroundEnabled: typeof parsed.videoBackgroundEnabled === 'boolean' ? parsed.videoBackgroundEnabled : false,
         sfxEnabled:
           typeof parsed.sfxEnabled === 'boolean'
             ? parsed.sfxEnabled
@@ -112,6 +118,9 @@ export function loadSettings(): GameSettings {
           typeof prev.musicEnabled === 'boolean'
             ? prev.musicEnabled
             : DEFAULT_SETTINGS.musicEnabled,
+        musicTrack: 'stay',
+        musicVolume: DEFAULT_SETTINGS.musicVolume,
+        videoBackgroundEnabled: false,
         sfxEnabled:
           typeof prev.sfxEnabled === 'boolean'
             ? prev.sfxEnabled
