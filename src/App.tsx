@@ -14,7 +14,6 @@ import {
   loadSettings,
   saveSettings,
 } from './utils/storage';
-import { soundFx } from './utils/soundFx';
 import {
   isPackagedWebViewOrigin,
   onlineClient,
@@ -107,20 +106,16 @@ export default function App() {
   const liveToastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    soundFx.setMusicEnabled(settings.musicEnabled);
-    soundFx.setSfxEnabled(settings.sfxEnabled);
-  }, [settings.musicEnabled, settings.sfxEnabled]);
-
-  useEffect(() => {
     const audio = musicAudioRef.current;
     if (!audio) return;
     audio.volume = Math.min(1, Math.max(0, settings.musicVolume));
-    if (settings.musicEnabled) {
+    if (screen === 'game' && settings.musicEnabled) {
       void audio.play().catch(() => {
         // Mobile browsers may require a fresh user gesture before playback.
       });
     } else {
       audio.pause();
+      audio.currentTime = 0;
     }
   }, [settings.musicEnabled, settings.musicTrack, settings.musicVolume, screen]);
 
@@ -274,8 +269,6 @@ export default function App() {
   const handleUpdateSettings = useCallback((next: GameSettings) => {
     setSettings(next);
     saveSettings(next);
-    soundFx.setMusicEnabled(next.musicEnabled);
-    soundFx.setSfxEnabled(next.sfxEnabled);
   }, []);
 
   const handleOpenPlayerCount = useCallback(() => {
@@ -321,13 +314,6 @@ export default function App() {
     handleUpdateSettings({
       ...settings,
       musicEnabled: !settings.musicEnabled,
-    });
-  }, [settings, handleUpdateSettings]);
-
-  const handleToggleSfx = useCallback(() => {
-    handleUpdateSettings({
-      ...settings,
-      sfxEnabled: !settings.sfxEnabled,
     });
   }, [settings, handleUpdateSettings]);
 
