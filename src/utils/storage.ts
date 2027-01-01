@@ -9,10 +9,8 @@ const VALID_THEMES: ThemeColor[] = ['gold', 'red', 'blue', 'green', 'turquoise']
 export const DEFAULT_SETTINGS: GameSettings = {
   speed: 4,
   musicEnabled: true,
-  musicTrack: 'stay',
-  musicVolume: 0.35,
-  videoBackgroundEnabled: false,
-  sfxEnabled: true,
+  musicTrack: 'pixtam',
+  musicVolume: 0.8,
   cardBackId: 'royal-obsidian-crown',
   carpetId: 'abrisam-emerald',
   themeColor: 'gold',
@@ -91,13 +89,8 @@ export function loadSettings(): GameSettings {
           typeof parsed.musicEnabled === 'boolean'
             ? parsed.musicEnabled
             : DEFAULT_SETTINGS.musicEnabled,
-        musicTrack: parsed.musicTrack === 'pixtam' ? 'pixtam' : 'stay',
+        musicTrack: parsed.musicTrack === 'stay' ? 'stay' : 'pixtam',
         musicVolume: typeof parsed.musicVolume === 'number' ? Math.min(1, Math.max(0, parsed.musicVolume)) : DEFAULT_SETTINGS.musicVolume,
-        videoBackgroundEnabled: typeof parsed.videoBackgroundEnabled === 'boolean' ? parsed.videoBackgroundEnabled : false,
-        sfxEnabled:
-          typeof parsed.sfxEnabled === 'boolean'
-            ? parsed.sfxEnabled
-            : DEFAULT_SETTINGS.sfxEnabled,
         cardBackId: parsed.cardBackId || DEFAULT_SETTINGS.cardBackId,
         carpetId: parsed.carpetId || DEFAULT_SETTINGS.carpetId,
         themeColor:
@@ -118,13 +111,8 @@ export function loadSettings(): GameSettings {
           typeof prev.musicEnabled === 'boolean'
             ? prev.musicEnabled
             : DEFAULT_SETTINGS.musicEnabled,
-        musicTrack: 'stay',
+        musicTrack: 'pixtam',
         musicVolume: DEFAULT_SETTINGS.musicVolume,
-        videoBackgroundEnabled: false,
-        sfxEnabled:
-          typeof prev.sfxEnabled === 'boolean'
-            ? prev.sfxEnabled
-            : DEFAULT_SETTINGS.sfxEnabled,
         cardBackId: prev.cardBackId || DEFAULT_SETTINGS.cardBackId,
         carpetId: DEFAULT_SETTINGS.carpetId,
         themeColor: DEFAULT_SETTINGS.themeColor,
