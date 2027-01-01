@@ -2221,7 +2221,22 @@ export const GameTable: React.FC<GameTableProps> = ({
   const humanCardCount = viewHands.bottom.length;
 
   return (
-    <div className="relative w-full h-dvh flex flex-col bg-[#100b08] overflow-hidden">
+    <div className={`relative w-full h-dvh flex flex-col ${settings.videoBackgroundEnabled ? 'bg-black' : 'bg-[#100b08]'} overflow-hidden`}>
+      {settings.videoBackgroundEnabled && (
+        <>
+          <video
+            className="absolute inset-0 z-0 w-full h-full object-cover pointer-events-none"
+            src="/media/game-background.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 z-[1] bg-black/55 pointer-events-none" />
+        </>
+      )}
       {/* Clean Mobile-First Radiant Top Bar (lowered slightly for mobile notch/status clearance) */}
       <header
         data-testid="royal-top-bar"
