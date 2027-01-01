@@ -37,14 +37,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onUpdateSettings({ ...settings, musicVolume: Number(e.target.value) / 100 });
   };
 
-  const handleToggleVideoBackground = () => {
-    onUpdateSettings({ ...settings, videoBackgroundEnabled: !settings.videoBackgroundEnabled });
-  };
-
-  const handleToggleSfx = () => {
-    onUpdateSettings({ ...settings, sfxEnabled: !settings.sfxEnabled });
-  };
-
   const handleSelectTheme = (themeColor: ThemeColor) => {
     onUpdateSettings({ ...settings, themeColor });
   };
@@ -201,27 +193,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <input id="music-volume" type="range" min="0" max="100" step="1" value={Math.round(settings.musicVolume * 100)} onChange={handleVolumeChange} dir="ltr" aria-label="میزان صدای موسیقی" className="w-full accent-[#2e8f39]" />
             </div>
-            <div className="px-4 py-3 flex items-center justify-between">
-              <span className="text-sm font-semibold text-neutral-700">
-                پخش افکت های صوتی کارت
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={settings.sfxEnabled}
-                aria-label="پخش افکت های صوتی کارت"
-                onClick={handleToggleSfx}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                  settings.sfxEnabled ? 'bg-[#2e8f39]' : 'bg-neutral-300'
-                }`}
-              >
-                <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                    settings.sfxEnabled ? '-translate-x-5' : '-translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </div>
           </div>
 
           {/* Graphic Settings Section */}
@@ -241,15 +212,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </button>
 
-            <div className="px-4 py-3 flex items-center justify-between">
-              <div className="min-w-0 pr-3">
-                <div className="text-sm font-semibold text-neutral-700">ویدئوی پس‌زمینه بازی</div>
-                <div className="text-[10px] text-neutral-500 mt-0.5">پخش بی‌صدا و تکرارشونده هنگام بازی</div>
-              </div>
-              <button type="button" role="switch" aria-checked={settings.videoBackgroundEnabled} aria-label="ویدئوی پس‌زمینه بازی" onClick={handleToggleVideoBackground} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.videoBackgroundEnabled ? 'bg-[#2e8f39]' : 'bg-neutral-300'}`}>
-                <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${settings.videoBackgroundEnabled ? '-translate-x-5' : '-translate-x-0.5'}`} />
-              </button>
-            </div>
             <button
               type="button"
               onClick={() => setSubPicker('carpet')}
