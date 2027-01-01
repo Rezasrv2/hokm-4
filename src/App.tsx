@@ -30,7 +30,6 @@ import { TitleScreen } from './components/TitleScreen';
 import { PlayerCountScreen } from './components/PlayerCountScreen';
 import { OnlineLobbyScreen } from './components/OnlineLobbyScreen';
 import { SettingsModal } from './components/SettingsModal';
-import { AdminModal } from './components/AdminModal';
 import { RulesModal } from './components/RulesModal';
 import { NotificationsModal } from './components/NotificationsModal';
 import { NotificationOnboardingModal } from './components/NotificationOnboardingModal';
@@ -88,7 +87,6 @@ export default function App() {
   const [resumingOnline, setResumingOnline] = useState(false);
   const [gameKey, setGameKey] = useState<number>(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -337,7 +335,6 @@ export default function App() {
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenRules={() => setRulesOpen(true)}
           onOpenNotifications={() => setNotificationsOpen(true)}
-          onOpenAdmin={() => setAdminOpen(true)}
         />
       )}
 
@@ -400,13 +397,6 @@ export default function App() {
           unreadIds={announcementSnap.unreadIds}
           permissionStatus={announcementSnap.permissionStatus}
           onClose={() => setNotificationsOpen(false)}
-        />
-      )}
-
-      {adminOpen && (
-        <AdminModal
-          themeColor={settings.themeColor}
-          onClose={() => setAdminOpen(false)}
         />
       )}
 
