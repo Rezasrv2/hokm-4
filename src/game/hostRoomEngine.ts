@@ -753,6 +753,20 @@ export class HostRoomEngine {
     }
 
     slot.connected = false;
+    if (slot.isHost || room.hostToken === token) {
+      const nextHost = room.slots.find(
+        (candidate) =>
+          candidate !== slot &&
+          !candidate.isBot &&
+          candidate.token &&
+          candidate.connected
+      );
+      if (nextHost) {
+        slot.isHost = false;
+        nextHost.isHost = true;
+        room.hostToken = nextHost.token;
+      }
+    }
     this.scheduleDisconnectedBot(room, slot);
     this.persist();
     this.onBroadcast(room.code);
