@@ -107,10 +107,7 @@ export function loadSettings(): GameSettings {
           prev.speed && prev.speed >= 1 && prev.speed <= 5
             ? (prev.speed as GameSpeed)
             : DEFAULT_SETTINGS.speed,
-        musicEnabled:
-          typeof prev.musicEnabled === 'boolean'
-            ? prev.musicEnabled
-            : DEFAULT_SETTINGS.musicEnabled,
+        musicEnabled: true,
         musicTrack: 'pixtam',
         musicVolume: DEFAULT_SETTINGS.musicVolume,
         cardBackId: prev.cardBackId || DEFAULT_SETTINGS.cardBackId,
