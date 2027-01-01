@@ -145,132 +145,20 @@ export const CARD_BACK_PRESETS: CardBackPreset[] = [
     imageZoom: true,
     motif: 'photo-art',
   },
-  {
-    id: 'midnight-kaleidoscope',
-    name: 'ترنج نقره‌ای',
-    primary: '#3f3548',
-    secondary: '#e5dfe8',
-    accent: '#9c788e',
-    frame: '#fcfbf9',
-    motif: 'kaleidoscope',
-  },
-  {
-    id: 'persian-violet',
-    name: 'پیک بنفش سلطنتی',
-    primary: '#4c1d6b',
-    secondary: '#1c0f29',
-    accent: '#d8b4fe',
-    frame: '#faf5ff',
-    motif: 'spade-medallion',
-  },
-  {
-    id: 'crimson-diamond',
-    name: 'لوزی کلاسیک قرمز',
-    primary: '#b91c1c',
-    secondary: '#ffffff',
-    accent: '#7f1d1d',
-    frame: '#ffffff',
-    motif: 'lattice',
-  },
-  {
-    id: 'royal-cobalt',
-    name: 'بایسیکل لاجوردی',
-    primary: '#1e3a8a',
-    secondary: '#f8fafc',
-    accent: '#60a5fa',
-    frame: '#ffffff',
-    motif: 'cobalt-bicycle',
-  },
-  {
-    id: 'ruby-arabesque',
-    name: 'بایسیکل یاقوتی',
-    primary: '#991b1b',
-    secondary: '#fff5f5',
-    accent: '#fca5a5',
-    frame: '#ffffff',
-    motif: 'crimson-scroll',
-  },
-  {
-    id: 'teal-tiles',
-    name: 'کاشی فیروزه‌ای',
-    primary: '#0f766e',
-    secondary: '#fef3c7',
-    accent: '#d97706',
-    frame: '#ffffff',
-    motif: 'teal-tiles',
-  },
-  {
-    id: 'ivory-duet',
-    name: 'عاجی کلاسیک',
-    primary: '#334155',
-    secondary: '#f8fafc',
-    accent: '#94a3b8',
-    frame: '#ffffff',
-    motif: 'ivory-duet',
-  },
-  {
-    id: 'sky-lattice',
-    name: 'بافت آبی آسمانی',
-    primary: '#1d4ed8',
-    secondary: '#eff6ff',
-    accent: '#93c5fd',
-    frame: '#ffffff',
-    motif: 'sky-weave',
-  },
-  {
-    id: 'saffron-brocade',
-    name: 'زربفت طلایی',
-    primary: '#78350f',
-    secondary: '#fef3c7',
-    accent: '#d97706',
-    frame: '#fffbeb',
-    motif: 'saffron-brocade',
-  },
-  {
-    id: 'terracotta-sun',
-    name: 'خورشید زعفرانی',
-    primary: '#ea580c',
-    secondary: '#facc15',
-    accent: '#9a3412',
-    frame: '#fffbeb',
-    motif: 'sunburst',
-  },
-  {
-    id: 'checker-noir',
-    name: 'شطرنجی کلاسیک',
-    primary: '#111827',
-    secondary: '#f9fafb',
-    accent: '#4b5563',
-    frame: '#ffffff',
-    motif: 'checker',
-  },
-  {
-    id: 'ruby-hearts',
-    name: 'دل‌های اناری',
-    primary: '#be123c',
-    secondary: '#ffe4e6',
-    accent: '#fbbf24',
-    frame: '#ffffff',
-    motif: 'hearts-scatter',
-  },
-  {
-    id: 'emerald-paisley',
-    name: 'بته جقه زیتونی',
-    primary: '#3f6212',
-    secondary: '#ecfccb',
-    accent: '#65a30d',
-    frame: '#ffffff',
-    motif: 'emerald-botanical',
-  },
-  {
-    id: 'aztec-amber',
-    name: 'گلیم رنگین',
-    primary: '#c2410c',
-    secondary: '#fef3c7',
-    accent: '#0f766e',
-    frame: '#ffffff',
-    motif: 'aztec-kilim',
-  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   {
     id: 'obsidian-mandala',
     name: 'ماندالای شب',
