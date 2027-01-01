@@ -168,6 +168,28 @@ export const CARD_BACK_PRESETS: CardBackPreset[] = [
     frame: '#f4f4f5',
     motif: 'obsidian-mandala',
   },
+  {
+    id: 'space-explorer',
+    name: 'جهان بی‌کران',
+    isNew: true,
+    primary: '#071426',
+    secondary: '#dbeafe',
+    accent: '#38bdf8',
+    frame: '#f8fafc',
+    imageSrc: '/media/cardback-space.webp',
+    motif: 'photo-art',
+  },
+  {
+    id: 'golden-warrior',
+    name: 'جنگجوی طلایی',
+    isNew: true,
+    primary: '#101827',
+    secondary: '#fbbf24',
+    accent: '#fef3c7',
+    frame: '#fffbeb',
+    imageSrc: '/media/cardback-warrior.webp',
+    motif: 'photo-art',
+  },
 ];
 
 export function getCardBackPreset(id: string): CardBackPreset {
