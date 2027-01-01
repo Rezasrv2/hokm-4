@@ -1,7 +1,7 @@
 import type { GameSettings, GameSpeed, SavedMatchState, ThemeColor } from '../game/types';
 
-const SETTINGS_KEY = 'hokm_settings_v4';
-const PREV_SETTINGS_KEY = 'hokm_settings_v3';
+const SETTINGS_KEY = 'hokm_settings_v5';
+const PREV_SETTINGS_KEY = 'hokm_settings_v4';
 const SAVED_MATCH_KEY = 'hokm_saved_match_v2';
 
 const VALID_THEMES: ThemeColor[] = ['gold', 'red', 'blue', 'green', 'turquoise'];
