@@ -252,7 +252,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => setSubPicker('carpet')
+              onClick={() => setSubPicker('carpet')}
               data-testid="open-carpet-picker-btn"
               className="w-full px-4 py-3 flex items-center justify-between hover:bg-neutral-50 transition-colors cursor-pointer"
             >
