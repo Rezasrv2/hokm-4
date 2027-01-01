@@ -87,8 +87,6 @@ export interface GameSettings {
   musicEnabled: boolean;
   musicTrack: MusicTrack;
   musicVolume: number;
-  videoBackgroundEnabled: boolean;
-  sfxEnabled: boolean;
   cardBackId: string;
   carpetId: string;
   themeColor: ThemeColor;
