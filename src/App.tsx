@@ -57,6 +57,7 @@ function enterMobileFullscreen() {
 
 export default function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
+  const musicAudioRef = useRef<HTMLAudioElement | null>(null);
   const [savedMatch, setSavedMatch] = useState<SavedMatchState | null>(() =>
     loadSavedMatch()
   );
@@ -109,6 +110,19 @@ export default function App() {
     soundFx.setMusicEnabled(settings.musicEnabled);
     soundFx.setSfxEnabled(settings.sfxEnabled);
   }, [settings.musicEnabled, settings.sfxEnabled]);
+
+  useEffect(() => {
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    audio.volume = Math.min(1, Math.max(0, settings.musicVolume));
+    if (settings.musicEnabled) {
+      void audio.play().catch(() => {
+        // Mobile browsers may require a fresh user gesture before playback.
+      });
+    } else {
+      audio.pause();
+    }
+  }, [settings.musicEnabled, settings.musicTrack, settings.musicVolume, screen]);
 
   useEffect(() => {
     return initInstallTracking();
@@ -321,6 +335,7 @@ export default function App() {
 
   return (
     <div className="w-full h-dvh overflow-hidden">
+      <audio ref={musicAudioRef} src={settings.musicTrack === 'stay' ? '/media/Hans-Zimmer-S.T.A.Y.mp3' : '/media/pixtammusic_14050902_205049857.mp3'} loop preload="auto" />
       {screen === 'title' && (
         <TitleScreen
           hasSavedMatch={Boolean(savedMatch)}
