@@ -29,6 +29,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onUpdateSettings({ ...settings, musicEnabled: !settings.musicEnabled });
   };
 
+  const handleSelectMusicTrack = (musicTrack: 'stay' | 'pixtam') => {
+    onUpdateSettings({ ...settings, musicTrack });
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onUpdateSettings({ ...settings, musicVolume: Number(e.target.value) / 100 });
+  };
+
+  const handleToggleVideoBackground = () => {
+    onUpdateSettings({ ...settings, videoBackgroundEnabled: !settings.videoBackgroundEnabled });
+  };
+
   const handleToggleSfx = () => {
     onUpdateSettings({ ...settings, sfxEnabled: !settings.sfxEnabled });
   };
@@ -173,6 +185,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
 
+            <div className="px-4 py-3 space-y-3">
+              <div className="text-sm font-semibold text-neutral-700">انتخاب موسیقی</div>
+              <div className="grid grid-cols-1 gap-2">
+                <button type="button" onClick={() => handleSelectMusicTrack('stay')} className={`w-full rounded-lg border px-3 py-2 text-right text-xs font-bold ${settings.musicTrack === 'stay' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-neutral-200 text-neutral-700'}`}>
+                  Hans Zimmer – S.T.A.Y. {settings.musicTrack === 'stay' ? '✓' : ''}
+                </button>
+                <button type="button" onClick={() => handleSelectMusicTrack('pixtam')} className={`w-full rounded-lg border px-3 py-2 text-right text-xs font-bold ${settings.musicTrack === 'pixtam' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-neutral-200 text-neutral-700'}`}>
+                  Pixtam Music {settings.musicTrack === 'pixtam' ? '✓' : ''}
+                </button>
+              </div>
+              <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
+                <label htmlFor="music-volume">میزان صدای موسیقی</label>
+                <span>{Math.round(settings.musicVolume * 100)}٪</span>
+              </div>
+              <input id="music-volume" type="range" min="0" max="100" step="1" value={Math.round(settings.musicVolume * 100)} onChange={handleVolumeChange} dir="ltr" aria-label="میزان صدای موسیقی" className="w-full accent-[#2e8f39]" />
+            </div>
             <div className="px-4 py-3 flex items-center justify-between">
               <span className="text-sm font-semibold text-neutral-700">
                 پخش افکت های صوتی کارت
@@ -213,9 +241,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </button>
 
+            <div className="px-4 py-3 flex items-center justify-between">
+              <div className="min-w-0 pr-3">
+                <div className="text-sm font-semibold text-neutral-700">ویدئوی پس‌زمینه بازی</div>
+                <div className="text-[10px] text-neutral-500 mt-0.5">پخش بی‌صدا و تکرارشونده هنگام بازی</div>
+              </div>
+              <button type="button" role="switch" aria-checked={settings.videoBackgroundEnabled} aria-label="ویدئوی پس‌زمینه بازی" onClick={handleToggleVideoBackground} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.videoBackgroundEnabled ? 'bg-[#2e8f39]' : 'bg-neutral-300'}`}>
+                <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${settings.videoBackgroundEnabled ? '-translate-x-5' : '-translate-x-0.5'}`} />
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => setSubPicker('carpet')}
+              onClick={() => setSubPicker('carpet')
               data-testid="open-carpet-picker-btn"
               className="w-full px-4 py-3 flex items-center justify-between hover:bg-neutral-50 transition-colors cursor-pointer"
             >
