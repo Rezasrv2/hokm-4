@@ -228,6 +228,7 @@ export class HostRoomEngine {
   private persistence: RoomPersistenceAdapter;
   private timerScale: number;
   private chatRateTimestamps = new Map<string, number[]>();
+  private disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private startedAt = Date.now();
   private totalRoomsCreated = 0;
   private totalMatchesStarted = 0;
@@ -296,6 +297,8 @@ export class HostRoomEngine {
     for (const room of this.rooms.values()) {
       this.clearTimer(room);
     }
+    for (const timer of this.disconnectTimers.values()) clearTimeout(timer);
+    this.disconnectTimers.clear();
     this.flushStore();
   }
 
@@ -344,6 +347,13 @@ export class HostRoomEngine {
       };
       this.rooms.set(room.code, room);
       this.recoverInterruptedPhase(room);
+      if (room.started) {
+        for (const slot of room.slots) {
+          if (!slot.isBot && slot.token && !slot.connected) {
+            this.scheduleDisconnectedBot(room, slot);
+          }
+        }
+      }
     }
   }
 
@@ -437,6 +447,80 @@ export class HostRoomEngine {
       room.lastActivityAt = Date.now();
       fn();
     }, effectiveDelay);
+  }
+
+  private clearDisconnectTimer(token: string) {
+    const timer = this.disconnectTimers.get(token);
+    if (timer) clearTimeout(timer);
+    this.disconnectTimers.delete(token);
+  }
+
+  private addSystemMessage(room: RoomRecord, text: string) {
+    room.chatMessages = [
+      ...room.chatMessages,
+      {
+        id: generateUuid(),
+        senderName: 'سیستم',
+        isHost: false,
+        text: sanitizeChatText(text).slice(0, MAX_CHAT_LENGTH),
+        createdAt: Date.now(),
+      },
+    ].slice(-MAX_CHAT_MESSAGES);
+  }
+
+  private scheduleDisconnectedBot(room: RoomRecord, slot: HostPersistedSlot) {
+    if (!room.started || slot.isBot || !slot.token) return;
+    this.clearDisconnectTimer(slot.token);
+    const token = slot.token;
+    const slotIndex = slot.slotIndex;
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(token);
+      const currentRoom = this.rooms.get(room.code);
+      if (!currentRoom || !currentRoom.started) return;
+      const currentSlot = currentRoom.slots.find(
+        (candidate) =>
+          candidate.slotIndex === slotIndex &&
+          candidate.token === token &&
+          !candidate.isBot &&
+          !candidate.connected
+      );
+      if (currentSlot) this.convertDisconnectedSlotToBot(currentRoom, currentSlot);
+    }, 10_000);
+    this.disconnectTimers.set(token, timer);
+  }
+
+  private convertDisconnectedSlotToBot(room: RoomRecord, target: HostPersistedSlot) {
+    if (target.isBot || target.connected || !target.token) return;
+    const oldToken = target.token;
+    const oldName = sanitizeDisplayName(target.name, 'بازیکن');
+    this.clearDisconnectTimer(oldToken);
+
+    const botToken = `bot_${generateUuid()}`;
+    const wasHost = target.isHost || room.hostToken === oldToken;
+    target.token = botToken;
+    target.name = `${oldName} (هوش مصنوعی)`;
+    target.isBot = true;
+    target.connected = true;
+    target.isHost = false;
+
+    if (wasHost) {
+      const nextHost = room.slots.find(
+        (slot) => slot !== target && !slot.isBot && slot.token && slot.connected
+      );
+      if (nextHost) {
+        nextHost.isHost = true;
+        room.hostToken = nextHost.token;
+      } else {
+        target.isHost = true;
+        room.hostToken = botToken;
+      }
+    }
+
+    room.lastActivityAt = Date.now();
+    this.addSystemMessage(room, `هوش مصنوعی جای بازیکن ${oldName} را گرفت.`);
+    this.persist();
+    this.onBroadcast(room.code);
+    if (room.started) this.maybeTriggerBot(room);
   }
 
   public pruneStaleRooms(maxIdleMs = 2 * 60 * 60 * 1000) {
@@ -549,6 +633,7 @@ export class HostRoomEngine {
 
     const existing = room.slots.find((s) => s.token && s.token === candidateToken);
     if (existing) {
+      this.clearDisconnectTimer(existing.token);
       existing.connected = true;
       if (playerName.trim() && existing.name !== cleanName) {
         existing.name = cleanName;
@@ -608,6 +693,7 @@ export class HostRoomEngine {
     if (!existing) {
       return { ok: false, error: 'صندلی شما در این اتاق پیدا نشد' };
     }
+    this.clearDisconnectTimer(existing.token);
     existing.connected = true;
     if (playerName && playerName.trim()) {
       existing.name = sanitizeDisplayName(playerName, existing.name);
@@ -630,6 +716,14 @@ export class HostRoomEngine {
     if (!slot) return { ok: true };
 
     room.lastActivityAt = Date.now();
+    const leavingName = sanitizeDisplayName(slot.name, 'بازیکن');
+    this.clearDisconnectTimer(slot.token);
+    this.addSystemMessage(
+      room,
+      room.started
+        ? `کاربر ${leavingName} از بازی خارج شد؛ تا ۱۰ ثانیه فرصت بازگشت دارد.`
+        : `کاربر ${leavingName} از اتاق خارج شد.`
+    );
 
     if (!room.started) {
       const wasHost = slot.isHost;
@@ -648,8 +742,7 @@ export class HostRoomEngine {
       }
 
       if (wasHost) {
-        const nextHost =
-          remainingHumans.find((s) => s.connected) || remainingHumans[0];
+        const nextHost = remainingHumans.find((s) => s.connected) || remainingHumans[0];
         nextHost.isHost = true;
         room.hostToken = nextHost.token;
       }
@@ -660,25 +753,9 @@ export class HostRoomEngine {
     }
 
     slot.connected = false;
-    if (slot.isHost) {
-      const nextHost = room.slots.find(
-        (s) => !s.isBot && s.token && s.token !== token && s.connected
-      );
-      if (nextHost) {
-        slot.isHost = false;
-        nextHost.isHost = true;
-        room.hostToken = nextHost.token;
-      }
-    }
-
-    const anyHumanConnected = room.slots.some((s) => !s.isBot && s.connected);
-    if (!anyHumanConnected && room.game?.phase === 'MATCH_COMPLETE') {
-      this.clearTimer(room);
-      this.rooms.delete(room.code);
-    } else {
-      this.onBroadcast(room.code);
-    }
+    this.scheduleDisconnectedBot(room, slot);
     this.persist();
+    this.onBroadcast(room.code);
     return { ok: true };
   }
 
@@ -687,12 +764,24 @@ export class HostRoomEngine {
     if (!room) return;
     const slot = room.slots.find((s) => s.token === token);
     if (!slot) return;
-    if (slot.connected !== connected) {
-      slot.connected = connected;
-      room.lastActivityAt = Date.now();
-      this.persist();
-      this.onBroadcast(room.code);
+
+    if (slot.connected === connected) return;
+    slot.connected = connected;
+    room.lastActivityAt = Date.now();
+
+    if (connected) {
+      this.clearDisconnectTimer(slot.token);
+      this.addSystemMessage(room, `بازیکن ${slot.name} دوباره به بازی برگشت.`);
+    } else if (room.started && !slot.isBot) {
+      this.addSystemMessage(
+        room,
+        `ارتباط بازیکن ${slot.name} قطع شد؛ تا ۱۰ ثانیه فرصت بازگشت دارد.`
+      );
+      this.scheduleDisconnectedBot(room, slot);
     }
+
+    this.persist();
+    this.onBroadcast(room.code);
   }
 
   public kickOrClearSlot(
@@ -733,22 +822,13 @@ export class HostRoomEngine {
       return { ok: false, error: 'فقط میزبان مجاز است' };
     }
     const target = room.slots.find((s) => s.slotIndex === slotIndex);
-    if (!target || target.isHost || target.isBot || !target.token) {
+    if (!target || target.isBot || !target.token) {
       return { ok: false, error: 'صندلی انتخاب‌شده قابل جایگزینی نیست' };
     }
     if (target.connected) {
       return { ok: false, error: 'این بازیکن هنوز متصل است' };
     }
-    target.token = `bot_${generateUuid()}`;
-    target.name = `${target.name} (ربات)`;
-    target.isBot = true;
-    target.connected = true;
-    room.lastActivityAt = Date.now();
-    this.persist();
-    this.onBroadcast(room.code);
-    if (room.started) {
-      this.maybeTriggerBot(room);
-    }
+    this.convertDisconnectedSlotToBot(room, target);
     return { ok: true };
   }
 
