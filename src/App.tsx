@@ -274,8 +274,10 @@ export default function App() {
       const last = onlineClient.getSavedLastSession();
       if (!last) {
         setResumableOnline(null);
+      } else if (last.role === 'host') {
+        setResumableOnline(last);
       } else {
-        void onlineClient.verifyRoomExists(last.roomCode).then((ok) => {
+        void onlineClient.verifyRoomExists(last.roomCode, last.hostAddress).then((ok) => {
           setResumableOnline(ok ? last : null);
           if (!ok) onlineClient.clearSavedSession();
         });
