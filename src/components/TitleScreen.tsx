@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bell,
   BookOpen,
@@ -26,7 +26,6 @@ interface TitleScreenProps {
   onOpenSettings: () => void;
   onOpenRules: () => void;
   onOpenNotifications: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -42,11 +41,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenSettings,
   onOpenRules,
   onOpenNotifications,
-  onOpenAdmin,
 }) => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const tapCountRef = useRef(0);
-  const tapTimerRef = useRef<number | null>(null);
   const palette = getThemePalette(themeColor);
 
   useEffect(() => {
@@ -61,9 +57,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      if (tapTimerRef.current !== null) {
-        window.clearTimeout(tapTimerRef.current);
-      }
     };
   }, [onStartNewGame]);
 
@@ -72,23 +65,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 2200);
-  };
-
-  const handleHokmTap = () => {
-    if (tapTimerRef.current !== null) {
-      window.clearTimeout(tapTimerRef.current);
-    }
-    tapCountRef.current += 1;
-    if (tapCountRef.current >= 6) {
-      tapCountRef.current = 0;
-      tapTimerRef.current = null;
-      onOpenAdmin();
-      return;
-    }
-    tapTimerRef.current = window.setTimeout(() => {
-      tapCountRef.current = 0;
-      tapTimerRef.current = null;
-    }, 3200);
   };
 
   const obsidianBtnClass = `w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-[#23211d] via-[#141311] to-[#0b0a09] border ${palette.frameBorder} border-b-black/80 shadow-[0_8px_20px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2 transition-all duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:translate-y-[1px]`;
@@ -173,12 +149,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           />
         </svg>
 
-        {/* HOKM Wordmark (6 consecutive taps opens Owner Panel) */}
+        {/* HOKM Wordmark */}
         <div className="relative flex flex-col items-center justify-center mb-6 sm:mb-8">
           <h1
             dir="ltr"
             data-testid="hokm-wordmark"
-            onClick={handleHokmTap}
             className={`font-display font-extrabold text-[52px] sm:text-[64px] tracking-[0.08em] bg-gradient-to-r ${palette.wordmarkGradient} animate-radiant-shift bg-clip-text text-transparent leading-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.72)] select-none cursor-default`}
           >
             HOKM
