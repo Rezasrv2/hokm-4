@@ -30,7 +30,7 @@ jobs:
           node-version: '24'
 
       - name: Install web dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build web game
         run: npm run build
