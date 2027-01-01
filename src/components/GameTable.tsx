@@ -15,8 +15,6 @@ import {
   Send,
   Settings,
   Sparkles,
-  Volume2,
-  VolumeX,
   Wifi,
   WifiOff,
   X,
@@ -81,7 +79,6 @@ import {
   getSpeedMultipliers,
   saveMatchState,
 } from '../utils/storage';
-import { soundFx } from '../utils/soundFx';
 import { onlineClient } from '../utils/onlineClient';
 import { getThemePalette } from '../utils/themeStyles';
 import { CarpetSurface } from './CarpetSurface';
@@ -100,7 +97,6 @@ interface GameTableProps {
   onOpenRules?: () => void;
   onOpenNotifications?: () => void;
   onToggleMusic: () => void;
-  onToggleSfx: () => void;
 }
 
 interface FlyingDealCard {
@@ -233,7 +229,6 @@ export const GameTable: React.FC<GameTableProps> = ({
   onOpenRules,
   onOpenNotifications,
   onToggleMusic,
-  onToggleSfx,
 }) => {
   const isOnline = Boolean(initialOnlineRoom);
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoomView | null>(initialOnlineRoom);
@@ -339,6 +334,16 @@ export const GameTable: React.FC<GameTableProps> = ({
     useState<JarimehPrivateReceipt | null>(null);
 
   const [isPaused, setIsPaused] = useState(false);
+  const [exitPromptOpen, setExitPromptOpen] = useState(false);
+  useEffect(() => {
+    const handleGameBack = () => {
+      setIsPaused(false);
+      setExitPromptOpen(true);
+    };
+    window.addEventListener('hokm:game-back', handleGameBack);
+    return () => window.removeEventListener('hokm:game-back', handleGameBack);
+  }, []);
+
   const [connState, setConnState] = useState<OnlineConnectionState>(() =>
     onlineClient.getConnectionState()
   );
@@ -497,7 +502,6 @@ export const GameTable: React.FC<GameTableProps> = ({
           const incomingFromOthers = newMsgs.filter((m) => m.senderSeat !== 'bottom');
           if (incomingFromOthers.length > 0 && !chatOpenRef.current) {
             setUnreadChatCount((c) => c + incomingFromOthers.length);
-            soundFx.playChatAlert();
             const latest = incomingFromOthers[incomingFromOthers.length - 1];
             setChatPreviewToast({
               id: latest.id,
@@ -527,14 +531,12 @@ export const GameTable: React.FC<GameTableProps> = ({
         }
 
         if (g.currentTrick.length > prevOnlineTrickLenRef.current) {
-          soundFx.playCardSnap();
         }
         prevOnlineTrickLenRef.current = g.currentTrick.length;
 
         if (prevOnlinePhaseRef.current !== g.phase) {
           if (g.phase === 'TRICK_COMPLETE') {
             const wonByMe = g.winningTrickSeat === 'bottom';
-            soundFx.playTrickWin(wonByMe);
             triggerParticles('trick');
           } else if (g.phase === 'HAND_COMPLETE' || g.phase === 'MATCH_COMPLETE') {
             const isRoomJarimeh =
@@ -548,10 +550,8 @@ export const GameTable: React.FC<GameTableProps> = ({
               : isTeamRoom
                 ? g.handResult?.winnerTeam === 'us'
                 : g.handResult?.winnerSeat === 'bottom';
-            soundFx.playRoundComplete(Boolean(wonByMe));
             if (wonByMe) triggerParticles('celebration');
           } else if (g.phase === 'HAKEM_FOUND') {
-            soundFx.playTrumpSelected();
           }
           if (g.phase !== 'DISCARDING_2P') {
             setSelectedDiscardIds([]);
@@ -562,7 +562,6 @@ export const GameTable: React.FC<GameTableProps> = ({
     });
     const unsubErr = onlineClient.onError((msg) => {
       humanPlayLockRef.current = false;
-      soundFx.playInvalidTap();
       showNotice(msg);
     });
     const unsubConn = onlineClient.onConnectionStateChange((nextState) => {
@@ -643,21 +642,8 @@ export const GameTable: React.FC<GameTableProps> = ({
     };
   }, [og, hands]);
 
-  // Ambient soundtrack lifecycle (independent from card SFX)
-  useEffect(() => {
-    if (settings.musicEnabled && !isPaused && viewPhase !== 'MATCH_COMPLETE') {
-      soundFx.startMusic();
-    } else {
-      soundFx.stopMusic();
-    }
-    return () => {
-      soundFx.stopMusic();
-    };
-  }, [settings.musicEnabled, isPaused, viewPhase]);
-
   useEffect(() => {
     const unlock = () => {
-      soundFx.unlock(settings.musicEnabled && !isPaused && viewPhase !== 'MATCH_COMPLETE');
     };
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock, { passive: true });
@@ -880,7 +866,6 @@ export const GameTable: React.FC<GameTableProps> = ({
           return;
         }
         const seat = order[batchIdx];
-        soundFx.playDeal();
         spawnFlyingDeal(seat, true);
         setHands((prev) => ({
           ...prev,
@@ -938,7 +923,6 @@ export const GameTable: React.FC<GameTableProps> = ({
       if (stepIdx >= steps.length) {
         setHakem(hakemSeat);
         setPhase('HAKEM_FOUND');
-        soundFx.playTrumpSelected();
 
         timerRef.current = window.setTimeout(() => {
           if (!isMountedRef.current) return;
@@ -949,7 +933,6 @@ export const GameTable: React.FC<GameTableProps> = ({
       }
 
       const step = steps[stepIdx];
-      soundFx.playDeal();
       spawnFlyingDeal(step.seat, false, step.card);
       setHakemRevealCards((prev) => ({
         ...prev,
@@ -1033,7 +1016,6 @@ export const GameTable: React.FC<GameTableProps> = ({
       const neededTop = Math.max(0, 13 - currentHands.top.length);
       const canDiscard = remainingDeck.length >= neededBottom + neededTop;
 
-      soundFx.playDeal();
       setDrawDeck2P(remainingDeck);
       setDrawTurnSeat2P(targetSeat);
       setPendingDrawCard2P(nextCard);
@@ -1047,14 +1029,12 @@ export const GameTable: React.FC<GameTableProps> = ({
   const handleConfirmHokm = useCallback(
     (chosenSuit: Suit) => {
       if (isOnline) {
-        soundFx.playTrumpSelected();
         onlineClient.chooseHokm(chosenSuit);
         return;
       }
 
       clearScheduledTimer();
       setHokm(chosenSuit);
-      soundFx.playTrumpSelected();
 
       if (effectiveCount === 2) {
         setSelectedDiscardIds([]);
@@ -1150,7 +1130,6 @@ export const GameTable: React.FC<GameTableProps> = ({
           }
           const seat = order[seatIdx];
           const cardsToDeal = waves[waveIdx][seat];
-          soundFx.playDeal();
           spawnFlyingDeal(seat, true);
           setHands((prev) => ({
             ...prev,
@@ -1209,7 +1188,6 @@ export const GameTable: React.FC<GameTableProps> = ({
             return;
           }
           const seat = order[idx6];
-          soundFx.playDeal();
           spawnFlyingDeal(seat, true);
           setHands((prev) => ({
             ...prev,
@@ -1280,7 +1258,6 @@ export const GameTable: React.FC<GameTableProps> = ({
               return;
             }
             const seat = order[idx2];
-            soundFx.playDeal();
             spawnFlyingDeal(seat, true);
             setHands((prev) => ({
               ...prev,
@@ -1296,7 +1273,6 @@ export const GameTable: React.FC<GameTableProps> = ({
           return;
         }
         const seat = order[idx];
-        soundFx.playDeal();
         spawnFlyingDeal(seat, true);
         setHands((prev) => ({
           ...prev,
@@ -1405,7 +1381,6 @@ export const GameTable: React.FC<GameTableProps> = ({
           nextHands = { ...hands, top: sortHand([...hands.top, replacement]) };
         }
       }
-      soundFx.playCardSnap();
       setHands(nextHands);
       beginOffline2PDrawTurn('bottom', nextHands, nextDeck);
     }, Math.max(420, speeds.botTurnDelay));
@@ -1430,7 +1405,6 @@ export const GameTable: React.FC<GameTableProps> = ({
   const handleToggleDiscardCard = useCallback(
     (card: Card) => {
       if (viewPhase !== 'DISCARDING_2P' || viewDiscardedSeats2P.includes('bottom')) return;
-      soundFx.playDeal();
       setSelectedDiscardIds((prev) => {
         if (prev.includes(card.id)) return prev.filter((id) => id !== card.id);
         if (prev.length >= 3) {
@@ -1445,11 +1419,9 @@ export const GameTable: React.FC<GameTableProps> = ({
 
   const handleConfirm2PDiscard = useCallback(() => {
     if (selectedDiscardIds.length !== 2 && selectedDiscardIds.length !== 3) {
-      soundFx.playInvalidTap();
       showNotice('لطفاً ۲ یا ۳ کارت را انتخاب کنید');
       return;
     }
-    soundFx.playCardSnap();
     if (isOnline) {
       onlineClient.discard2P(selectedDiscardIds);
       setSelectedDiscardIds([]);
@@ -1482,7 +1454,6 @@ export const GameTable: React.FC<GameTableProps> = ({
       if (viewPhase !== 'DRAWING_2P' || viewDrawTurnSeat2P !== 'bottom' || !viewPendingDrawCard2P) {
         return;
       }
-      soundFx.playCardSnap();
       if (isOnline) {
         onlineClient.drawDecision2P(keep);
         return;
@@ -1560,7 +1531,6 @@ export const GameTable: React.FC<GameTableProps> = ({
         : isTeamMode
           ? result.winnerTeam === 'us'
           : result.winnerSeat === 'bottom';
-      soundFx.playRoundComplete(handWonByHuman);
       if (handWonByHuman) {
         triggerParticles('celebration');
       }
@@ -1592,7 +1562,6 @@ export const GameTable: React.FC<GameTableProps> = ({
   // Offline Play a card
   const playCardToTrick = useCallback(
     (seat: PlayerSeat, card: Card) => {
-      soundFx.playCardSnap();
 
       const handBefore = hands[seat];
       const blackKot = checkBlackJokerKotViolation(
@@ -1684,7 +1653,6 @@ export const GameTable: React.FC<GameTableProps> = ({
           ? getTeamForSeat(winnerSeat, effectiveCount) === 'us'
           : winnerSeat === 'bottom';
 
-        soundFx.playTrickWin(wonByUs);
         triggerParticles('trick');
         setSeatTricks(nextSeatTricks);
         setUsTricks(newUsTricks);
@@ -1779,7 +1747,6 @@ export const GameTable: React.FC<GameTableProps> = ({
       const task = jarimehExchange.queue[jarimehExchange.currentIndex];
       if (!task || task.fromSeat !== fromSeat) return;
 
-      soundFx.playDeal();
       setOfflineJarimehReceipt(null);
       setSelectedExchangeCardId(null);
       setHands((prev) => ({
@@ -1804,7 +1771,6 @@ export const GameTable: React.FC<GameTableProps> = ({
 
       const offered = jarimehExchange.offeredCard;
       const fromSeat = task.fromSeat;
-      soundFx.playCardSnap();
 
       setHands((prev) => ({
         ...prev,
@@ -2007,14 +1973,12 @@ export const GameTable: React.FC<GameTableProps> = ({
 
   const handleConfirmJarimehGive = useCallback(() => {
     if (!isHumanJarimehGive || !selectedExchangeCardId) {
-      soundFx.playInvalidTap();
       showNotice('لطفاً یک کارت برای ارسال انتخاب کنید');
       return;
     }
     const chosen = viewHands.bottom.find((c) => c.id === selectedExchangeCardId);
     if (!chosen) return;
     if (isOnline) {
-      soundFx.playDeal();
       onlineClient.jarimehGiveCard(chosen.id);
       setSelectedExchangeCardId(null);
     } else {
@@ -2038,7 +2002,6 @@ export const GameTable: React.FC<GameTableProps> = ({
         legalJarimehReturnCards[0];
       if (!target) return;
       if (isOnline) {
-        soundFx.playCardSnap();
         onlineClient.jarimehReturnCard(target.id);
         setSelectedExchangeCardId(null);
       } else {
@@ -2058,7 +2021,6 @@ export const GameTable: React.FC<GameTableProps> = ({
     (card: Card) => {
       humanPlayLockRef.current = true;
       if (isOnline) {
-        soundFx.playCardSnap();
         onlineClient.playCard(card.id);
       } else {
         playCardToTrick('bottom', card);
@@ -2074,13 +2036,11 @@ export const GameTable: React.FC<GameTableProps> = ({
       return;
     }
     if (isHumanJarimehGive) {
-      soundFx.playDeal();
       setSelectedExchangeCardId((prev) => (prev === card.id ? null : card.id));
       return;
     }
     if (isHumanJarimehReturn) {
       if (!legalJarimehReturnIds.has(card.id)) {
-        soundFx.playInvalidTap();
         const suitFa =
           viewJarimehExchange?.offeredCard &&
           viewJarimehExchange.offeredCard.suit !== 'joker'
@@ -2095,7 +2055,6 @@ export const GameTable: React.FC<GameTableProps> = ({
     if (!isHumanTurn || humanPlayLockRef.current) return;
     if (viewCurrentTrick.some((tc) => tc.seat === 'bottom')) return;
     if (!legalIds.has(card.id)) {
-      soundFx.playInvalidTap();
       showNotice(`باید خال ${SUIT_NAMES_FA[ledSuit!]} را بازی کنید`);
       return;
     }
@@ -2109,7 +2068,6 @@ export const GameTable: React.FC<GameTableProps> = ({
         effectivePlayedCards
       );
       if (kotCheck.violated && kotCheck.reason) {
-        soundFx.playInvalidTap();
         setPendingJokerKotConfirm({ card, reason: kotCheck.reason });
         return;
       }
@@ -2221,22 +2179,7 @@ export const GameTable: React.FC<GameTableProps> = ({
   const humanCardCount = viewHands.bottom.length;
 
   return (
-    <div className={`relative w-full h-dvh flex flex-col ${settings.videoBackgroundEnabled ? 'bg-black' : 'bg-[#100b08]'} overflow-hidden`}>
-      {settings.videoBackgroundEnabled && (
-        <>
-          <video
-            className="absolute inset-0 z-0 w-full h-full object-cover pointer-events-none"
-            src="/media/game-background.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden="true"
-          />
-          <div className="absolute inset-0 z-[1] bg-black/55 pointer-events-none" />
-        </>
-      )}
+    <div className="relative w-full h-dvh flex flex-col bg-[#100b08] overflow-hidden">
       {/* Clean Mobile-First Radiant Top Bar (lowered slightly for mobile notch/status clearance) */}
       <header
         data-testid="royal-top-bar"
@@ -3567,10 +3510,10 @@ export const GameTable: React.FC<GameTableProps> = ({
               </button>
 
               {/* Quick Audio Toggles moved out of top bar into Menu */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <button
                   type="button"
-                  onClick={onToggleMusic}
+                  onClick={onToggleMusic
                   className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Music
@@ -3579,18 +3522,6 @@ export const GameTable: React.FC<GameTableProps> = ({
                     }`}
                   />
                   <span>{settings.musicEnabled ? 'موسیقی: روشن' : 'موسیقی: خاموش'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onToggleSfx}
-                  className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {settings.sfxEnabled ? (
-                    <Volume2 className="w-4 h-4 text-emerald-300" />
-                  ) : (
-                    <VolumeX className="w-4 h-4 text-rose-400" />
-                  )}
-                  <span>{settings.sfxEnabled ? 'صدا: روشن' : 'صدا: خاموش'}</span>
                 </button>
               </div>
 
@@ -3667,10 +3598,50 @@ export const GameTable: React.FC<GameTableProps> = ({
               )}
               <button
                 type="button"
-                onClick={onExitToMenu}
+                onClick={() => { setIsPaused(false); setExitPromptOpen(true); }}
                 className="w-full py-3 rounded-xl bg-gradient-to-b from-rose-600 to-rose-700 border border-rose-400/30 shadow-md text-white font-bold text-sm sm:text-base cursor-pointer transition-all active:translate-y-[1px]"
               >
                 خروج به منوی اصلی
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {exitPromptOpen && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="game-exit-confirm-title"
+          data-testid="game-exit-confirm"
+        >
+          <div className={`w-full max-w-[340px] rounded-2xl border-2 ${palette.frameBorder} bg-gradient-to-b from-[#1a1611] to-[#0e0b08] p-5 text-center shadow-2xl`}>
+            <h2 id="game-exit-confirm-title" className={`mb-3 text-lg font-extrabold ${palette.accentText}`}>
+              تأیید خروج
+            </h2>
+            <p className="mb-5 text-sm leading-7 text-white/90">
+              {isOnline
+                ? 'آیا مطمئن هستی می‌خواهی از صفحه چندنفره با دوستان خارج شوی؟'
+                : 'آیا مطمئن هستی می‌خواهی از وسط بازی خارج شوی؟'}
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setExitPromptOpen(false)}
+                className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white"
+              >
+                خیر
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExitPromptOpen(false);
+                  onExitToMenu();
+                }}
+                className="rounded-xl border border-emerald-300/40 bg-gradient-to-b from-[#35a142] to-[#288032] px-4 py-3 text-sm font-bold text-white"
+              >
+                بله
               </button>
             </div>
           </div>
@@ -3897,7 +3868,7 @@ export const GameTable: React.FC<GameTableProps> = ({
 
                 <button
                   type="button"
-                  onClick={onExitToMenu}
+                  onClick={() => { setIsPaused(false); setExitPromptOpen(true); }}
                   className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-sm cursor-pointer transition-all active:translate-y-[1px]"
                 >
                   بازگشت به منوی اصلی
