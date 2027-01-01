@@ -80,9 +80,14 @@ export type GameSpeed = 1 | 2 | 3 | 4 | 5;
 
 export type ThemeColor = 'gold' | 'red' | 'blue' | 'green' | 'turquoise';
 
+export type MusicTrack = 'stay' | 'pixtam';
+
 export interface GameSettings {
   speed: GameSpeed;
   musicEnabled: boolean;
+  musicTrack: MusicTrack;
+  musicVolume: number;
+  videoBackgroundEnabled: boolean;
   sfxEnabled: boolean;
   cardBackId: string;
   carpetId: string;
