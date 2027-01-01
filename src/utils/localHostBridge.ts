@@ -42,6 +42,7 @@ export interface HokmNativeHotspotBridge {
   guestConnect?: (hostIp: string, port: number) => string;
   guestSend?: (jsonPayload: string) => boolean;
   guestDisconnect?: () => void;
+  exitApp?: () => void;
   getOwnerCredentialsJson?: () => string;
   saveOwnerCredentialsJson?: (json: string) => boolean;
   getAnnouncementsJson?: () => string;
@@ -237,6 +238,7 @@ export class LocalHotspotHostController {
   }
 
   private startNativeServerIfNeeded() {
+    if (this.serverRunning) return;
     const bridge = getNativeHotspotBridge();
     if (!bridge?.startHostServer) {
       throw new Error('سرور محلی بومی اندروید در دسترس نیست');
@@ -258,6 +260,15 @@ export class LocalHotspotHostController {
       throw new Error(parsed.error || 'خطا در راه‌اندازی سرور نقطه اتصال');
     }
     this.serverRunning = true;
+    this.pushRoomMetadata();
+  }
+
+  public leaveActiveRoomForMenu() {
+    if (this.activeRoomCode && this.hostToken && this.engine) {
+      this.engine.leaveRoom(this.activeRoomCode, this.hostToken);
+    }
+    // Keep the native server alive so the remaining friends can continue.
+    // The disconnected seat is handed to AI by HostRoomEngine after 10 seconds.
     this.pushRoomMetadata();
   }
 
