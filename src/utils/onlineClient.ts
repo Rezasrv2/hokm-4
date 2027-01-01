@@ -1088,7 +1088,19 @@ export class OnlineClient {
       }
     }
 
-    if (this.transportMode === 'native_host') {
+    if (this.transportMode === 'native_host' && this.nativeHostController.isHosting()) {
+      const resumedHostRoom = this.nativeHostController.restoreHostRoom(
+        cleanedCode,
+        this.playerToken,
+        this.activePlayerName
+      );
+      if (resumedHostRoom) {
+        this.activeRoomCode = cleanedCode;
+        this.shouldMaintainConnection = true;
+        this.setConnectionState('connected');
+        this.persistActiveSession(cleanedCode, this.playerToken, this.activePlayerName, 'host', '');
+        return;
+      }
       this.nativeHostController.stopHosting();
     }
     this.transportMode =
@@ -1241,6 +1253,31 @@ export class OnlineClient {
       }
       this.ws = null;
     }
+  }
+
+  public leaveRoomToMenu() {
+    this.shouldMaintainConnection = false;
+    this.clearReconnectTimer();
+
+    if (this.transportMode === 'native_host') {
+      this.nativeHostController.leaveActiveRoomForMenu();
+      // Keep native_host mode and the saved session so the host can reclaim
+      // the same seat by room code during the 10-second grace period.
+    } else {
+      if (this.transportMode === 'native_guest' && this.nativeGuestConnected) {
+        try {
+          getNativeHotspotBridge()?.guestSend?.(JSON.stringify({ type: 'room:leave' }));
+        } catch {
+          // ignore
+        }
+      }
+      this.closeNonHostSockets();
+      this.transportMode = 'web_ws';
+    }
+
+    this.activeRoomCode = null;
+    this.setConnectionState('idle');
+    this.emitRoom(null);
   }
 
   public leaveRoom() {
