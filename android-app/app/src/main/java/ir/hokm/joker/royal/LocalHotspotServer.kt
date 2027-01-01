@@ -1,6 +1,7 @@
 package ir.hokm.joker.royal
 
 import android.Manifest
+import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -89,6 +90,13 @@ class LocalHotspotServer(
     @Volatile
     private var activeServerPort: Int = DEFAULT_WS_PORT
     private val hostClients = ConcurrentHashMap<String, HostWsClient>()
+
+    @JavascriptInterface
+    fun exitApp() {
+        mainHandler.post {
+            (context as? Activity)?.finish()
+        }
+    }
 
     init {
         latestAnnouncementsJson = ownerPrefs.getString(KEY_ANNOUNCEMENTS, "[]") ?: "[]"
