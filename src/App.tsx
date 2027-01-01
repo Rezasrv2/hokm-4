@@ -87,6 +87,7 @@ export default function App() {
   const [resumingOnline, setResumingOnline] = useState(false);
   const [gameKey, setGameKey] = useState<number>(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [exitAppPromptOpen, setExitAppPromptOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -97,6 +98,40 @@ export default function App() {
     if (params.get('autostart') === '1' || params.get('room')) return false;
     return announcementClient.shouldShowFirstLaunchPrompt();
   });
+
+  useEffect(() => {
+    const handleSystemBack = () => {
+      if (exitAppPromptOpen) {
+        setExitAppPromptOpen(false);
+        return;
+      }
+      if (settingsOpen) {
+        setSettingsOpen(false);
+        return;
+      }
+      if (rulesOpen) {
+        setRulesOpen(false);
+        return;
+      }
+      if (notificationsOpen) {
+        setNotificationsOpen(false);
+        return;
+      }
+      if (notifOnboardingOpen) {
+        setNotifOnboardingOpen(false);
+        return;
+      }
+      if (screen === 'game') {
+        window.dispatchEvent(new Event('hokm:game-back'));
+      } else if (screen === 'title') {
+        setExitAppPromptOpen(true);
+      } else {
+        setScreen('title');
+      }
+    };
+    window.addEventListener('hokm:back', handleSystemBack);
+    return () => window.removeEventListener('hokm:back', handleSystemBack);
+  }, [screen, exitAppPromptOpen, settingsOpen, rulesOpen, notificationsOpen, notifOnboardingOpen]);
 
   const [announcementSnap, setAnnouncementSnap] = useState<AnnouncementSnapshot>(() =>
     announcementClient.getSnapshot()
@@ -303,12 +338,14 @@ export default function App() {
   }, []);
 
   const handleExitToMenu = useCallback(() => {
-    onlineClient.leaveRoom();
+    if (onlineRoom) {
+      onlineClient.leaveRoomToMenu();
+      setResumableOnline(onlineClient.getSavedLastSession());
+    }
     setOnlineRoom(null);
-    setResumableOnline(null);
     setSavedMatch(loadSavedMatch());
     setScreen('title');
-  }, []);
+  }, [onlineRoom]);
 
   const handleToggleMusic = useCallback(() => {
     handleUpdateSettings({
@@ -372,7 +409,6 @@ export default function App() {
           onOpenRules={() => setRulesOpen(true)}
           onOpenNotifications={() => setNotificationsOpen(true)}
           onToggleMusic={handleToggleMusic}
-          onToggleSfx={handleToggleSfx}
         />
       )}
 
@@ -406,6 +442,47 @@ export default function App() {
           themeColor={settings.themeColor}
           onComplete={() => setNotifOnboardingOpen(false)}
         />
+      )}
+
+      {exitAppPromptOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="app-exit-confirm-title"
+          data-testid="app-exit-confirm"
+        >
+          <div className={`w-full max-w-[340px] rounded-2xl border-2 ${palette.frameBorder} bg-gradient-to-b from-[#1a1611] to-[#0e0b08] p-5 text-center shadow-2xl`}>
+            <h2 id="app-exit-confirm-title" className={`mb-3 text-lg font-extrabold ${palette.accentText}`}>
+              خروج کامل از بازی
+            </h2>
+            <p className="mb-5 text-sm leading-7 text-white/90">
+              آیا مطمئن هستی می‌خواهی کاملاً از بازی خارج شوی؟
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setExitAppPromptOpen(false)}
+                className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white"
+              >
+                خیر
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExitAppPromptOpen(false);
+                  window.HokmNativeHotspot?.exitApp?.();
+                  if (!window.HokmNativeHotspot?.exitApp && window.close) {
+                    window.close();
+                  }
+                }}
+                className="rounded-xl border border-rose-300/40 bg-gradient-to-b from-rose-600 to-rose-700 px-4 py-3 text-sm font-bold text-white"
+              >
+                بله
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Live Incoming Owner Announcement Banner */}
