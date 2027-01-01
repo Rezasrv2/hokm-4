@@ -485,7 +485,7 @@ export class HostRoomEngine {
           !candidate.connected
       );
       if (currentSlot) this.convertDisconnectedSlotToBot(currentRoom, currentSlot);
-    }, Math.max(1, Math.round(10_000 * this.timerScale));
+    }, Math.max(1, Math.round(10_000 * this.timerScale)));
     this.disconnectTimers.set(token, timer);
   }
 
